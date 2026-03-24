@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Validador de Materiales — Pantallas Digitales</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@400;500;600&display=swap');
+
+:root {
+  --orange: #FF5F00;
+  --orange-light: #FF7A2B;
+  --orange-dark: #CC4B00;
+  --orange-glow: rgba(255,95,0,0.15);
+  --white: #FFFFFF;
+  --off-white: #FFF5EE;
+  --gray: #F0E8E0;
+  --mid: #C4A898;
+  --dark: #1A0E08;
+  --darker: #0D0600;
+  --pass: #00C97A;
+  --fail: #FF3B3B;
+  --warn: #FFB800;
+  --skip: #888;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--darker);
+  color: var(--white);
+  font-family: 'Barlow', sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 0 80px;
+}
+
+/* === HEADER === */
+.header {
+  width: 100%;
+  background: var(--orange);
+  padding: 0 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 70px;
+  position: relative;
+  overflow: hidden;
+}
+
+.header::after {
+  content: '';
+  position: absolute;
+  right: -20px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.08);
+}
+
+.logo {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900;
+  font-size: 22px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--white);
+}
+
+.logo span {
+  opacity: 0.6;
+  font-weight: 400;
+}
+
+.header-badge {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background: rgba(0,0,0,0.2);
+  padding: 5px 12px;
+  color: var(--white);
+}
+
+/* === HERO === */
+.hero {
+  width: 100%;
+  max-width: 800px;
+  padding: 48px 24px 0;
+}
+
+.hero h1 {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: clamp(40px, 7vw, 68px);
+  font-weight: 900;
+  line-height: 0.95;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+}
+
+.hero h1 .accent {
+  color: var(--orange);
+  display: block;
+}
+
+.hero p {
+  margin-top: 14px;
+  color: var(--mid);
+  font-size: 14px;
+  line-height: 1.6;
+  max-width: 480px;
+}
+
+/* === CONTAINER === */
+.container {
+  width: 100%;
+  max-width: 800px;
+  padding: 32px 24px;
+}
+
+/* === UPLOAD === */
+.upload-zone {
+  border: 2px dashed #3A2518;
+  background: #110800;
+  padding: 52px 32px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.25s;
+  position: relative;
+  margin-bottom: 24px;
+}
+
+.upload-zone:hover, .upload-zone.dragover {
+  border-color: var(--orange);
+  background: #1C0D03;
+}
+
+.upload-zone.dragover {
+  box-shadow: inset 0 0 40px var(--orange-glow);
+}
+
+.upload-zone input[type="file"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.upload-icon {
+  width: 52px;
+  height: 52px;
+  background: var(--orange);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  margin: 0 auto 18px;
+  transition: transform 0.2s;
+}
+
+.upload-zone:hover .upload-icon {
+  transform: scale(1.08);
+}
+
+.upload-zone h3 {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 6px;
+}
+
+.upload-zone p {
+  font-size: 13px;
+  color: var(--mid);
+}
+
+.upload-zone p strong {
+  color: var(--orange-light);
+}
+
+/* === DETECTION BANNER === */
+.detection-banner {
+  display: none;
+  background: #1C0D03;
+  border: 1px solid #3A2518;
+  padding: 16px 20px;
+  margin-bottom: 20px;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.detection-banner.visible {
+  display: flex;
+}
+
+.detection-icon {
+  font-size: 20px;
+}
+
+.detection-text {
+  flex: 1;
+  min-width: 200px;
+}
+
+.detection-text strong {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  display: block;
+}
+
+.detection-text span {
+  font-size: 12px;
+  color: var(--mid);
+}
+
+.detection-auto {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  padding: 3px 10px;
+}
+
+.detection-auto.auto {
+  background: var(--orange);
+  color: white;
+}
+
+.detection-auto.manual {
+  background: #3A2518;
+  color: var(--mid);
+}
+
+/* === MANUAL SELECTOR === */
+.manual-selector {
+  display: none;
+  background: #1C0D03;
+  border: 1px solid var(--orange);
+  padding: 20px 24px;
+  margin-bottom: 20px;
+}
+
+.manual-selector.visible {
+  display: block;
+}
+
+.manual-selector h3 {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--orange);
+  margin-bottom: 14px;
+}
+
+.screens-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 8px;
+}
+
+.screen-btn {
+  background: #110800;
+  border: 1px solid #3A2518;
+  color: var(--white);
+  font-family: 'Barlow', sans-serif;
+  font-size: 13px;
+  padding: 10px 14px;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.15s;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.screen-btn:hover {
+  border-color: var(--orange);
+  background: #1C0D03;
+}
+
+.screen-btn.selected {
+  border-color: var(--orange);
+  background: var(--orange-glow);
+}
+
+.screen-btn .screen-name {
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.screen-btn .screen-dim {
+  color: var(--mid);
+  font-size: 11px;
+}
+
+/* === RESULTS === */
+.results {
+  display: none;
+}
+
+.results.visible {
+  display: block;
+  animation: slideUp 0.35s ease;
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.results-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #2A1508;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.results-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--mid);
+}
+
+.overall-badge {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 6px 18px;
+}
+
+.overall-badge.ok { background: var(--pass); color: #000; }
+.overall-badge.error { background: var(--fail); color: #fff; }
+.overall-badge.warn { background: var(--warn); color: #000; }
+
+/* File info */
+.file-info {
+  display: flex;
+  gap: 0;
+  margin-bottom: 20px;
+  border: 1px solid #2A1508;
+  overflow: hidden;
+  flex-wrap: wrap;
+}
+
+.file-info-item {
+  padding: 12px 20px;
+  border-right: 1px solid #2A1508;
+  background: #110800;
+  flex: 1;
+  min-width: 120px;
+}
+
+.file-info-item:last-child { border-right: none; }
+
+.file-info-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--mid);
+  display: block;
+  margin-bottom: 3px;
+}
+
+.file-info-value {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--white);
+  word-break: break-all;
+}
+
+/* Checks */
+.checks {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.check-item {
+  background: #110800;
+  border: 1px solid #2A1508;
+  padding: 18px 20px;
+  display: grid;
+  grid-template-columns: 36px 1fr auto;
+  align-items: center;
+  gap: 16px;
+  position: relative;
+  overflow: hidden;
+}
+
+.check-item::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 4px;
+}
+
+.check-item.pass::before { background: var(--pass); }
+.check-item.fail::before { background: var(--fail); }
+.check-item.warn::before { background: var(--warn); }
+.check-item.skip::before { background: var(--skip); }
+
+.check-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 700;
+  flex-shrink: 0;
+  font-family: 'Barlow Condensed', sans-serif;
+}
+
+.check-icon.pass { background: rgba(0,201,122,0.15); color: var(--pass); }
+.check-icon.fail { background: rgba(255,59,59,0.15); color: var(--fail); }
+.check-icon.warn { background: rgba(255,184,0,0.15); color: var(--warn); }
+.check-icon.skip { background: rgba(136,136,136,0.1); color: var(--skip); }
+
+.check-body h3 {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 3px;
+}
+
+.check-body p {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--mid);
+}
+
+.check-body p.fail { color: var(--fail); }
+.check-body p.pass { color: var(--pass); }
+.check-body p.warn { color: var(--warn); }
+
+.check-values {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.val-detected {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--white);
+  white-space: nowrap;
+}
+
+.val-expected {
+  font-size: 11px;
+  color: var(--mid);
+  white-space: nowrap;
+}
+
+/* Summary */
+.summary {
+  background: #1C0D03;
+  border: 1px solid var(--orange-dark);
+  padding: 20px 24px;
+  margin-bottom: 24px;
+}
+
+.summary h3 {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--orange);
+  margin-bottom: 14px;
+}
+
+.summary-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.summary-list li {
+  font-size: 13px;
+  line-height: 1.5;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.summary-list li::before {
+  content: '▸';
+  color: var(--orange);
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* Spec sheet */
+.spec-sheet {
+  margin-bottom: 20px;
+  background: #0D0600;
+  border: 1px solid #2A1508;
+  padding: 16px 20px;
+}
+
+.spec-sheet h3 {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--orange);
+  margin-bottom: 10px;
+}
+
+.spec-row {
+  display: flex;
+  gap: 8px;
+  font-size: 12px;
+  padding: 4px 0;
+  border-bottom: 1px solid #1A0E08;
+  justify-content: space-between;
+}
+
+.spec-row:last-child { border-bottom: none; }
+.spec-key { color: var(--mid); }
+.spec-val { font-family: 'Barlow Condensed', sans-serif; font-weight: 600; color: var(--white); font-size: 13px; }
+
+/* Reset btn */
+.btn-reset {
+  width: 100%;
+  background: transparent;
+  border: 1px solid #3A2518;
+  color: var(--mid);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 13px 24px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-reset:hover {
+  border-color: var(--orange);
+  color: var(--orange);
+}
+
+video { display: none; }
+
+.divider {
+  height: 1px;
+  background: #2A1508;
+  margin: 32px 0;
+}
+
+.footer-note {
+  text-align: center;
+  font-size: 11px;
+  color: #3A2518;
+  padding-top: 20px;
+}
+
+@media (max-width: 540px) {
+  .check-item { grid-template-columns: 32px 1fr; }
+  .check-values { display: none; }
+  .screens-grid { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">Pantallas<span>Digital</span></div>
+  <div class="header-badge">Validador de Materiales</div>
+</div>
+
+<div class="hero">
+  <h1>
+    Chequeá tu<br>
+    <span class="accent">material</span>
+  </h1>
+  <p>Subí el video del cliente y verificamos automáticamente que cumpla con las especificaciones técnicas del soporte correspondiente.</p>
+</div>
+
+<div class="container">
+
+  <!-- Upload -->
+  <div class="upload-zone" id="drop-zone">
+    <input type="file" id="file-input" accept="video/*">
+    <div class="upload-icon">▶</div>
+    <h3>Subí el video</h3>
+    <p>Arrastrá el archivo acá o hacé clic para seleccionarlo<br>
+    <strong>El análisis es 100% local — ningún archivo se sube a servidores</strong></p>
+  </div>
+
+  <!-- Auto-detection banner -->
+  <div class="detection-banner" id="detection-banner">
+    <div class="detection-icon">📺</div>
+    <div class="detection-text">
+      <strong id="detection-name">—</strong>
+      <span id="detection-sub">—</span>
+    </div>
+    <div class="detection-auto" id="detection-tag">Auto</div>
+  </div>
+
+  <!-- Manual selector (shown when no auto-match) -->
+  <div class="manual-selector" id="manual-selector">
+    <h3>⚠ No se detectó el soporte automáticamente — seleccioná el destino:</h3>
+    <div class="screens-grid" id="screens-grid"></div>
+  </div>
+
+  <!-- Results -->
+  <div class="results" id="results">
+    <div class="results-header">
+      <span class="results-title">Resultado del análisis</span>
+      <span class="overall-badge" id="overall-badge">—</span>
+    </div>
+
+    <div class="file-info" id="file-info"></div>
+
+    <div class="spec-sheet" id="spec-sheet"></div>
+
+    <div class="checks" id="checks-container"></div>
+
+    <div class="summary" id="summary-box" style="display:none">
+      <h3>Ajustes requeridos</h3>
+      <ul class="summary-list" id="summary-list"></ul>
+    </div>
+
+    <button class="btn-reset" id="btn-reset">← Analizar otro archivo</button>
+  </div>
+
+  <div class="footer-note">Los archivos se analizan en tu navegador. Ningún dato se envía a servidores externos.</div>
+</div>
+
+<video id="video-el" preload="metadata"></video>
+
+<script>
+// ============================================================
+// DEFINICIÓN DE SOPORTES (solo pantallas digitales)
+// ============================================================
+const SCREENS = [
+  // LEDs Gigantes
+  { id: 'led-rivera-propios',    group: 'LEDs Gigantes',  name: 'Gigante Rivera y Propios',          w: 1200, h: 720,  dur: 10, fps: 25, noAudio: true },
+  { id: 'led-rivera-herrera',    group: 'LEDs Gigantes',  name: 'Gigante Rivera y L.A. de Herrera',  w: 1680, h: 720,  dur: 10, fps: 25, noAudio: true },
+  { id: 'led-ricaldoni',         group: 'LEDs Gigantes',  name: 'Gigante Ricaldoni',                 w: 1440, h: 720,  dur: 10, fps: 25, noAudio: true },
+  // Movishopping
+  { id: 'movishopping-h',        group: 'Movishopping',   name: 'Movishopping Horizontal',           w: 1920, h: 1080, dur: 10, fps: 25, noAudio: true },
+  { id: 'movishopping-v',        group: 'Movishopping',   name: 'Movishopping Vertical',             w: 1080, h: 1920, dur: 10, fps: 25, noAudio: true },
+  { id: 'led-minas',             group: 'Movishopping',   name: 'LED Minas',                         w: 1008, h: 504,  dur: 10, fps: 25, noAudio: true },
+  // Dufry
+  { id: 'dufry-h',               group: 'Dufry',          name: 'Dufry Horizontal',                  w: 1920, h: 1080, dur: 10, fps: 25, noAudio: true },
+  { id: 'dufry-v',               group: 'Dufry',          name: 'Dufry Vertical',                    w: 1080, h: 1920, dur: 10, fps: 25, noAudio: true },
+  { id: 'dufry-videowall',       group: 'Dufry',          name: 'Videowall Arribos',                 w: 1920, h: 1080, dur: 10, fps: 25, noAudio: true },
+  { id: 'dufry-cenefa',          group: 'Dufry',          name: 'Cenefa Dufry',                      w: 1536, h: 192,  dur: 10, fps: 25, noAudio: true },
+];
+
+// Dimensiones únicas para detección rápida
+const DIM_MAP = {};
+SCREENS.forEach(s => {
+  const key = `${s.w}x${s.h}`;
+  if (!DIM_MAP[key]) DIM_MAP[key] = [];
+  DIM_MAP[key].push(s);
+});
+
+// ============================================================
+// STATE
+// ============================================================
+let currentFile = null;
+let detectedVideo = null;
+let selectedScreen = null;
+
+// ============================================================
+// DOM
+// ============================================================
+const fileInput   = document.getElementById('file-input');
+const dropZone    = document.getElementById('drop-zone');
+const videoEl     = document.getElementById('video-el');
+const results     = document.getElementById('results');
+const checks      = document.getElementById('checks-container');
+const fileInfoEl  = document.getElementById('file-info');
+const overallBadge= document.getElementById('overall-badge');
+const summaryBox  = document.getElementById('summary-box');
+const summaryList = document.getElementById('summary-list');
+const btnReset    = document.getElementById('btn-reset');
+const banner      = document.getElementById('detection-banner');
+const bannerName  = document.getElementById('detection-name');
+const bannerSub   = document.getElementById('detection-sub');
+const bannerTag   = document.getElementById('detection-tag');
+const manualSel   = document.getElementById('manual-selector');
+const screensGrid = document.getElementById('screens-grid');
+const specSheet   = document.getElementById('spec-sheet');
+
+// ============================================================
+// BUILD MANUAL GRID
+// ============================================================
+// Group by group
+const groups = {};
+SCREENS.forEach(s => {
+  if (!groups[s.group]) groups[s.group] = [];
+  groups[s.group].push(s);
+});
+
+Object.entries(groups).forEach(([gName, screens]) => {
+  const label = document.createElement('div');
+  label.style.cssText = 'grid-column:1/-1; font-size:10px; text-transform:uppercase; letter-spacing:0.1em; color:var(--mid); margin-top:10px; padding-bottom:4px; border-bottom:1px solid #2A1508;';
+  label.textContent = gName;
+  screensGrid.appendChild(label);
+
+  screens.forEach(s => {
+    const btn = document.createElement('button');
+    btn.className = 'screen-btn';
+    btn.dataset.id = s.id;
+    btn.innerHTML = `<span class="screen-name">${s.name}</span><span class="screen-dim">${s.w} × ${s.h} px</span>`;
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.screen-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      selectedScreen = s;
+      showBanner(s, false);
+      if (detectedVideo) runAnalysis();
+    });
+    screensGrid.appendChild(btn);
+  });
+});
+
+// ============================================================
+// DRAG & DROP
+// ============================================================
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.classList.remove('dragover');
+  const file = e.dataTransfer.files[0];
+  if (file && file.type.startsWith('video/')) loadFile(file);
+});
+
+fileInput.addEventListener('change', () => {
+  if (fileInput.files[0]) loadFile(fileInput.files[0]);
+});
+
+btnReset.addEventListener('click', () => {
+  results.classList.remove('visible');
+  banner.classList.remove('visible');
+  manualSel.classList.remove('visible');
+  dropZone.style.display = '';
+  fileInput.value = '';
+  videoEl.src = '';
+  currentFile = null;
+  detectedVideo = null;
+  selectedScreen = null;
+  document.querySelectorAll('.screen-btn').forEach(b => b.classList.remove('selected'));
+});
+
+// ============================================================
+// LOAD FILE
+// ============================================================
+function loadFile(file) {
+  currentFile = file;
+  dropZone.style.display = 'none';
+  results.classList.remove('visible');
+  banner.classList.remove('visible');
+  manualSel.classList.remove('visible');
+
+  const url = URL.createObjectURL(file);
+  videoEl.src = url;
+
+  videoEl.addEventListener('loadedmetadata', () => {
+    const hasAudio = detectAudio(videoEl);
+    detectedVideo = {
+      width:    videoEl.videoWidth,
+      height:   videoEl.videoHeight,
+      duration: videoEl.duration,
+      hasAudio,
+      filename: file.name,
+      filesize: file.size,
+      type:     file.type,
+    };
+
+    autoDetect();
+  }, { once: true });
+
+  videoEl.addEventListener('error', () => {
+    alert('No se pudo leer el video. Verificá que el formato sea compatible.');
+    dropZone.style.display = '';
+  }, { once: true });
+}
+
+// ============================================================
+// AUDIO DETECTION
+// ============================================================
+function detectAudio(video) {
+  if (typeof video.mozHasAudio !== 'undefined') return video.mozHasAudio;
+  if (typeof video.webkitAudioDecodedByteCount !== 'undefined') return video.webkitAudioDecodedByteCount > 0;
+  if (video.audioTracks) {
+    if (video.audioTracks.length === 0) return false;
+    if (video.audioTracks.length > 0)  return true;
+  }
+  return null; // unknown
+}
+
+// ============================================================
+// AUTO DETECTION
+// ============================================================
+function autoDetect() {
+  const key = `${detectedVideo.width}x${detectedVideo.height}`;
+  const matches = DIM_MAP[key] || [];
+
+  if (matches.length === 1) {
+    // Perfect unique match
+    selectedScreen = matches[0];
+    showBanner(selectedScreen, true);
+    manualSel.classList.remove('visible');
+    runAnalysis();
+  } else if (matches.length > 1) {
+    // Multiple matches with same dimensions — show banner with first guess but ask to confirm
+    selectedScreen = matches[0];
+    showBanner(selectedScreen, false);
+    showManual(matches);
+    runAnalysis();
+  } else {
+    // No match
+    selectedScreen = null;
+    banner.classList.remove('visible');
+    showManual(null);
+  }
+}
+
+function showBanner(screen, isAuto) {
+  bannerName.textContent = screen.name;
+  bannerSub.textContent  = `${screen.group}  ·  ${screen.w} × ${screen.h} px`;
+  bannerTag.textContent  = isAuto ? '✓ Detectado automáticamente' : '◉ Selección manual';
+  bannerTag.className    = 'detection-auto ' + (isAuto ? 'auto' : 'manual');
+  banner.classList.add('visible');
+}
+
+function showManual(highlight) {
+  manualSel.classList.add('visible');
+  if (highlight) {
+    // Pre-highlight all matches
+    highlight.forEach(s => {
+      const btn = document.querySelector(`[data-id="${s.id}"]`);
+      if (btn) btn.classList.add('selected');
+    });
+    manualSel.querySelector('h3').textContent = highlight.length > 1
+      ? `⚠ Varias pantallas tienen las mismas dimensiones — confirmá el soporte:`
+      : '⚠ No se detectó el soporte automáticamente — seleccioná el destino:';
+  }
+}
+
+// ============================================================
+// ANALYSIS
+// ============================================================
+function runAnalysis() {
+  if (!detectedVideo || !selectedScreen) return;
+
+  const v  = detectedVideo;
+  const sc = selectedScreen;
+  const fixes = [];
+  const checkItems = [];
+
+  // --- Dimensiones ---
+  const wOk = v.width  === sc.w;
+  const hOk = v.height === sc.h;
+  const dimOk = wOk && hOk;
+  checkItems.push({
+    title:    'Resolución',
+    status:   dimOk ? 'pass' : 'fail',
+    icon:     dimOk ? '✓' : '✕',
+    msg:      dimOk
+      ? `Las dimensiones son correctas para ${sc.name}.`
+      : `Resolución incorrecta. ${!wOk ? `Ancho: ${v.width}px (requerido ${sc.w}px). ` : ''}${!hOk ? `Alto: ${v.height}px (requerido ${sc.h}px).` : ''}`,
+    msgClass: dimOk ? 'pass' : 'fail',
+    detected: `${v.width} × ${v.height} px`,
+    expected: `${sc.w} × ${sc.h} px`,
+  });
+  if (!dimOk) {
+    fixes.push(`Redimensionar el video a ${sc.w} × ${sc.h} px (actualmente ${v.width} × ${v.height} px)`);
+  }
+
+  // --- Duración ---
+  const dur = v.duration;
+  const durOk = Math.abs(dur - sc.dur) < 0.5; // 0.5s de tolerancia
+  const durClose = Math.abs(dur - sc.dur) < 2;
+  checkItems.push({
+    title:    'Duración',
+    status:   durOk ? 'pass' : (durClose ? 'warn' : 'fail'),
+    icon:     durOk ? '✓' : (durClose ? '!' : '✕'),
+    msg:      durOk
+      ? `Duración correcta (${dur.toFixed(1)}s).`
+      : durClose
+        ? `La duración se acerca pero no es exactamente ${sc.dur}s (detectado: ${dur.toFixed(2)}s). Puede ser aceptable.`
+        : `Duración incorrecta: ${dur.toFixed(2)}s — se requieren exactamente ${sc.dur} segundos.`,
+    msgClass: durOk ? 'pass' : (durClose ? 'warn' : 'fail'),
+    detected: `${dur.toFixed(2)}s`,
+    expected: `${sc.dur}s exactos`,
+  });
+  if (!durOk && !durClose) {
+    fixes.push(`Ajustar la duración del video a exactamente ${sc.dur} segundos (actualmente ${dur.toFixed(1)}s)`);
+  }
+
+  // --- Formato MP4 ---
+  const isMP4 = v.type === 'video/mp4' || v.filename.toLowerCase().endsWith('.mp4');
+  checkItems.push({
+    title:    'Formato',
+    status:   isMP4 ? 'pass' : 'fail',
+    icon:     isMP4 ? '✓' : '✕',
+    msg:      isMP4
+      ? 'El archivo está en formato MP4. Correcto.'
+      : `El archivo no es .mp4 (detectado: ${v.type || 'desconocido'}). Se requiere formato MP4.`,
+    msgClass: isMP4 ? 'pass' : 'fail',
+    detected: v.type || v.filename.split('.').pop().toUpperCase(),
+    expected: 'video/mp4',
+  });
+  if (!isMP4) {
+    fixes.push(`Convertir el archivo a formato .mp4 (actualmente: ${v.type || 'formato desconocido'})`);
+  }
+
+  // --- Audio ---
+  if (sc.noAudio) {
+    if (v.hasAudio === null) {
+      checkItems.push({
+        title:    'Audio',
+        status:   'warn',
+        icon:     '?',
+        msg:      'No se pudo determinar si el video tiene audio. Verificar manualmente antes de subir.',
+        msgClass: 'warn',
+        detected: 'Indeterminado',
+        expected: 'Sin audio',
+      });
+      fixes.push('Verificar manualmente que el video no tenga pista de audio y exportar sin sonido si fuera necesario');
+    } else if (v.hasAudio) {
+      checkItems.push({
+        title:    'Audio',
+        status:   'fail',
+        icon:     '✕',
+        msg:      'El video tiene pista de audio. Debe exportarse sin sonido.',
+        msgClass: 'fail',
+        detected: 'Con audio',
+        expected: 'Sin audio',
+      });
+      fixes.push('Eliminar la pista de audio al exportar. En Premiere: desactivar canal de audio. Con FFmpeg: ffmpeg -i input.mp4 -an -c:v copy output.mp4');
+    } else {
+      checkItems.push({
+        title:    'Audio',
+        status:   'pass',
+        icon:     '✓',
+        msg:      'Sin pista de audio. Correcto.',
+        msgClass: 'pass',
+        detected: 'Sin audio',
+        expected: 'Sin audio',
+      });
+    }
+  }
+
+  // ============================================================
+  // RENDER
+  // ============================================================
+
+  // File info
+  fileInfoEl.innerHTML = `
+    <div class="file-info-item">
+      <span class="file-info-label">Archivo</span>
+      <span class="file-info-value">${v.filename}</span>
+    </div>
+    <div class="file-info-item">
+      <span class="file-info-label">Tamaño</span>
+      <span class="file-info-value">${(v.filesize/1024/1024).toFixed(2)} MB</span>
+    </div>
+    <div class="file-info-item">
+      <span class="file-info-label">Detectado en</span>
+      <span class="file-info-value">${v.width} × ${v.height}</span>
+    </div>
+    <div class="file-info-item">
+      <span class="file-info-label">Duración</span>
+      <span class="file-info-value">${v.duration.toFixed(2)}s</span>
+    </div>
+  `;
+
+  // Spec sheet
+  specSheet.innerHTML = `
+    <h3>Especificaciones requeridas — ${sc.name}</h3>
+    <div class="spec-row"><span class="spec-key">Soporte</span><span class="spec-val">${sc.group} — ${sc.name}</span></div>
+    <div class="spec-row"><span class="spec-key">Resolución</span><span class="spec-val">${sc.w} × ${sc.h} px</span></div>
+    <div class="spec-row"><span class="spec-key">Duración</span><span class="spec-val">${sc.dur} segundos</span></div>
+    <div class="spec-row"><span class="spec-key">Formato</span><span class="spec-val">MP4</span></div>
+    <div class="spec-row"><span class="spec-key">Frame rate</span><span class="spec-val">${sc.fps} fps</span></div>
+    <div class="spec-row"><span class="spec-key">Audio</span><span class="spec-val">${sc.noAudio ? 'Sin volumen' : 'Con audio'}</span></div>
+  `;
+
+  // Checks
+  checks.innerHTML = '';
+  checkItems.forEach(c => {
+    checks.innerHTML += `
+      <div class="check-item ${c.status}">
+        <div class="check-icon ${c.status}">${c.icon}</div>
+        <div class="check-body">
+          <h3>${c.title}</h3>
+          <p class="${c.msgClass}">${c.msg}</p>
+        </div>
+        <div class="check-values">
+          <div class="val-detected">${c.detected}</div>
+          <div class="val-expected">req. ${c.expected}</div>
+        </div>
+      </div>
+    `;
+  });
+
+  // Overall
+  const hasFails = checkItems.some(c => c.status === 'fail');
+  const hasWarn  = checkItems.some(c => c.status === 'warn');
+  if (hasFails) {
+    overallBadge.textContent = '✕ No apto — revisar';
+    overallBadge.className = 'overall-badge error';
+  } else if (hasWarn) {
+    overallBadge.textContent = '! Revisar antes de subir';
+    overallBadge.className = 'overall-badge warn';
+  } else {
+    overallBadge.textContent = '✓ Material aprobado';
+    overallBadge.className = 'overall-badge ok';
+  }
+
+  // Fixes
+  if (fixes.length > 0) {
+    summaryList.innerHTML = fixes.map(f => `<li>${f}</li>`).join('');
+    summaryBox.style.display = '';
+  } else {
+    summaryBox.style.display = 'none';
+  }
+
+  results.classList.add('visible');
+  results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+</script>
+</body>
+</html>
